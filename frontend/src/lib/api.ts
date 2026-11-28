@@ -11,7 +11,7 @@ export const api = axios.create({
   timeout: 25_000,
 })
 
-const sankaBaseURL = "https://www.sankavollerei.web.id"
+export const sankaBaseURL = "https://www.sankavollerei.web.id"
 const retryableUpstreamStatuses = new Set([403, 429, 500, 502, 503, 504])
 
 interface SankaRequest {

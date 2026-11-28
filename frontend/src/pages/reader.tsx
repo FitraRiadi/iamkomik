@@ -21,10 +21,28 @@ import {
 } from "@/components/ui/select"
 import { useApiQuery } from "@/hooks/use-api-query"
 import { useLibrary } from "@/hooks/use-library"
+import { sankaBaseURL } from "@/lib/api"
 import { useTheme } from "@/components/theme-provider"
 import { useI18n } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 import type { ChapterDetail, ComicDetail } from "@/lib/types"
+
+const placeholderImage = "/asset/img/opening.webp"
+
+async function fetchChapterImages(chapterSlug: string): Promise<string[] | null> {
+  const page = `https://komiku.org/${encodeURIComponent(chapterSlug)}/`
+  const response = await fetch(
+    `${sankaBaseURL}/comic/proxy?url=${encodeURIComponent(page)}`,
+    { headers: { Accept: "text/html" } },
+  )
+  if (!response.ok) return null
+  const doc = new DOMParser().parseFromString(await response.text(), "text/html")
+  const nodes = doc.querySelectorAll("#Baca_Komik img[data-src]")
+  const images = Array.from(nodes.length ? nodes : doc.querySelectorAll("img[data-src]"))
+    .map((node) => node.getAttribute("data-src"))
+    .filter((src): src is string => Boolean(src))
+  return images.length ? images : null
+}
 
 export function ReaderPage() {
   const { slug = "", chapterSlug = "" } = useParams()
@@ -40,6 +58,24 @@ export function ReaderPage() {
     error,
   } = useApiQuery<ChapterDetail>(`/chapters/${encodeURIComponent(chapterSlug)}/`)
   const { data: comic } = useApiQuery<ComicDetail>(`/comics/${encodeURIComponent(slug)}/`)
+  const [images, setImages] = React.useState<string[]>([])
+
+  React.useEffect(() => {
+    if (!chapter) return
+    const initial = chapter.images ?? []
+    setImages(initial)
+    if (!initial.length || !initial.every((src) => src.includes(placeholderImage))) return
+
+    let cancelled = false
+    fetchChapterImages(chapterSlug)
+      .then((real) => {
+        if (!cancelled && real) setImages(real)
+      })
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
+  }, [chapter, chapterSlug])
 
   React.useEffect(() => {
     window.scrollTo({ top: 0, behavior: "auto" })
@@ -110,7 +146,7 @@ export function ReaderPage() {
             </p>
             <p className="truncate text-[10.5px] font-medium text-zinc-500">
               {chapter?.chapter_title || t("Chapter")}
-              {chapter?.page_count ? ` · ${t("{count} gambar", { count: chapter.page_count })}` : ""}
+              {images.length ? ` · ${t("{count} gambar", { count: images.length })}` : ""}
             </p>
           </div>
 
@@ -175,7 +211,7 @@ export function ReaderPage() {
       ) : chapter ? (
         <>
           <div className="mx-auto flex max-w-[900px] flex-col gap-1.5 px-0 pb-6 pt-1 sm:px-4 sm:pt-4">
-            {chapter.images.map((src, index) => (
+            {images.map((src, index) => (
               <ReaderImage key={`${src}-${index}`} src={src} index={index} />
             ))}
           </div>
