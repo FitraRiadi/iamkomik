@@ -1,4 +1,9 @@
-![Icon Iamkomik](./frontend/public/icons/icon-192.png)
+<div align="center">
+  ![Icon Iamkomik](./frontend/public/icons/icon-192.png)
+  #IamKomik
+
+</div>
+
 
 IamKomik is a full-stack portfolio project: a React single-page app talking to a Django REST API that proxies and caches content from the public [Sanka API](https://github.com/SankaVollereii/Rest-Api-Anime-and-Comic).
 
