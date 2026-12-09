@@ -1,6 +1,4 @@
-# IamKomik
-
-A Pinterest-inspired comic and anime reader with a masonry-first interface, an immersive chapter reader, anonymous collections, reading analytics, and offline support.
+![Icon Iamkomik](./frontend/public/icons/icon-192.png)
 
 IamKomik is a full-stack portfolio project: a React single-page app talking to a Django REST API that proxies and caches content from the public [Sanka API](https://github.com/SankaVollereii/Rest-Api-Anime-and-Comic).
 
