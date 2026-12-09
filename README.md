@@ -1,7 +1,6 @@
 <div align="center">
   ![Icon Iamkomik](./frontend/public/icons/icon-192.png)
-  #IamKomik
-
+#IamKomik
 </div>
 
 
